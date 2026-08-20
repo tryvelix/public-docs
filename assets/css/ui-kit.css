@@ -1,0 +1,183 @@
+/* ============================================================
+   Velix UI kit — component classes used by the docs site.
+
+   VENDORED (values verbatim) from the Velix design system's UI
+   kit. This is a SUBSET: only the components the docs page
+   actually renders are here, so the payload stays small. Adding a
+   component to the page means copying its block across from the
+   design system rather than reinventing it.
+
+   Included: Button/ButtonLink, Badge, Alert, CopyField.
+   All colors come from tokens.css — never hardcode a value here.
+   ============================================================ */
+
+:root {
+  /* Local NAME aliases for tokens the kit references under a different
+     name than the canonical set. Every color value lives in tokens.css. */
+  --brand: var(--brand-highlight);
+  --brand-fg: var(--brand-highlight-foreground);
+}
+
+/* ---------- Button / ButtonLink ---------- */
+.vx-btn {
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: 500;
+  border-radius: var(--radius);
+  border: 1px solid transparent;
+  padding: 0 14px;
+  height: 36px;
+  cursor: pointer;
+  box-shadow: var(--shadow-xs);
+  transition: all 0.15s;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+/* ButtonLink is a real <a>; strip the anchor underline the page sets. */
+a.vx-btn { text-decoration: none; }
+
+.vx-btn-brand { background: var(--brand); color: var(--brand-fg); }
+.vx-btn-brand:hover { background: color-mix(in oklch, var(--brand) 80%, transparent); color: var(--brand-fg); }
+
+.vx-btn-default { background: var(--primary); color: var(--primary-foreground); }
+.vx-btn-default:hover { opacity: 0.9; color: var(--primary-foreground); }
+
+.vx-btn-outline { background: var(--card); border-color: var(--border); color: var(--foreground); }
+.vx-btn-outline:hover { background: var(--muted); color: var(--foreground); }
+
+/* ---------- Badge ---------- */
+.vx-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border-radius: 999px;
+  font-weight: 500;
+  line-height: 1;
+  border: 1px solid transparent;
+  white-space: nowrap;
+}
+.vx-badge-sm { font-size: 12px; padding: 2px 8px; }
+
+.vx-badge-secondary { background: var(--secondary); color: var(--neutral-600); }
+.dark .vx-badge-secondary { color: var(--neutral-500); }
+
+.vx-badge-constructive {
+  background: color-mix(in oklch, var(--green-300) 28%, transparent);
+  color: var(--green-700);
+}
+.vx-badge-info {
+  background: color-mix(in oklch, var(--blue-300) 26%, transparent);
+  color: var(--blue-700);
+}
+.vx-badge-outline { background: var(--card); border-color: var(--border); color: var(--foreground); }
+
+.dark .vx-badge-constructive {
+  background: color-mix(in oklch, var(--green-700) 42%, transparent);
+  color: var(--green-300);
+}
+.dark .vx-badge-info {
+  background: color-mix(in oklch, var(--blue-700) 42%, transparent);
+  color: var(--blue-300);
+}
+
+/* ---------- Alert ---------- */
+.vx-alert {
+  position: relative;
+  width: 100%;
+  border-radius: var(--radius-lg);
+  border: 1px solid;
+  padding: 12px 16px;
+  font-size: var(--text-sm);
+}
+.vx-alert-title {
+  margin: 0 0 4px;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.01em;
+}
+.vx-alert-desc { font-size: var(--text-sm); }
+.vx-alert-desc p { line-height: 1.6; margin: 0; }
+
+.vx-alert-info {
+  background: color-mix(in oklch, var(--blue-300) 26%, transparent);
+  color: var(--blue-700);
+  border-color: color-mix(in oklch, var(--blue-300) 50%, transparent);
+}
+.vx-alert-info > svg { color: var(--blue-700); }
+
+.vx-alert-warning {
+  background: color-mix(in oklch, var(--yellow-300) 36%, transparent);
+  color: var(--yellow-700);
+  border-color: color-mix(in oklch, var(--yellow-300) 50%, transparent);
+}
+.vx-alert-warning > svg { color: var(--yellow-700); }
+
+.dark .vx-alert-info {
+  background: color-mix(in oklch, var(--blue-700) 32%, transparent);
+  color: var(--blue-300);
+  border-color: color-mix(in oklch, var(--blue-700) 55%, transparent);
+}
+.dark .vx-alert-info > svg { color: var(--blue-300); }
+
+.dark .vx-alert-warning {
+  background: color-mix(in oklch, var(--yellow-700) 30%, transparent);
+  color: var(--yellow-300);
+  border-color: color-mix(in oklch, var(--yellow-700) 50%, transparent);
+}
+.dark .vx-alert-warning > svg { color: var(--yellow-300); }
+
+.vx-alert-stacked > svg { position: absolute; left: 16px; top: 12px; }
+.vx-alert-stacked > svg ~ * { padding-left: 1.75rem; }
+
+/* ---------- CopyField ---------- */
+.vx-copy {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  height: 38px;
+  padding: 0 5px 0 13px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--card);
+  cursor: pointer;
+  font: inherit;
+  color: var(--foreground);
+  max-width: 100%;
+  transition: border-color 0.15s, background 0.15s, box-shadow 0.15s;
+}
+.vx-copy:hover { border-color: color-mix(in oklch, var(--border) 45%, var(--foreground)); }
+.vx-copy:focus-visible { outline: none; border-color: var(--ring); box-shadow: var(--shadow-ring); }
+
+.vx-copy-val {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+.vx-copy-act {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 28px;
+  padding: 0 6px;
+  border-radius: 5px;
+  color: var(--muted-foreground);
+  flex-shrink: 0;
+  font-size: 12px;
+  font-weight: 500;
+  transition: color 0.15s, background 0.15s;
+}
+.vx-copy-act svg { display: block; }
+.vx-copy:hover .vx-copy-act { color: var(--foreground); background: var(--muted); }
+
+.vx-copy.is-copied { border-color: color-mix(in oklch, var(--green-700) 45%, var(--border)); }
+.vx-copy.is-copied .vx-copy-act {
+  color: var(--green-700);
+  background: color-mix(in oklch, var(--green-300) 22%, transparent);
+}

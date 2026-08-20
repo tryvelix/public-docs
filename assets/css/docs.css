@@ -1,0 +1,443 @@
+/* ============================================================
+   docs.tryvelix.com — page layout
+
+   Implements the "Velix Docs" design. The design prototype carried
+   its layout in inline style / style-hover attributes (that is the
+   Claude Design medium); those are translated to real classes here,
+   with the same values.
+
+   Depends on: tokens.css (must load first), ui-kit.css.
+   ============================================================ */
+
+html { scroll-behavior: smooth; }
+
+/* Visually hidden but announced — used for the table header a sighted
+   reader infers from the row labels. */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+body { margin: 0; background: var(--background); }
+
+a {
+  color: var(--foreground);
+  text-decoration-color: var(--neutral-400);
+  text-underline-offset: 3px;
+}
+a:hover { color: var(--neutral-600); }
+
+.page {
+  min-height: 100vh;
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+}
+
+/* ---------- Header ---------- */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  height: 56px;
+  padding: 0 28px;
+  background: var(--background);
+  border-bottom: 1px solid var(--border);
+}
+.site-header__brand { display: flex; align-items: center; gap: 12px; }
+.site-header__rule { width: 1px; height: 18px; background: var(--border); }
+.site-header__tagline { font-size: 13px; color: var(--muted-foreground); }
+.site-header__links { display: flex; align-items: center; gap: 14px; }
+.site-header__link {
+  font-size: 13px;
+  text-decoration: none;
+  color: var(--muted-foreground);
+}
+.site-header__link:hover { color: var(--foreground); }
+
+/* VelixLogo, size="sm" — height comes from the component (SIZE_H.sm = 20). */
+.velix-logo { display: inline-block; width: auto; height: 20px; }
+
+/* ---------- Shell ---------- */
+.shell {
+  display: grid;
+  grid-template-columns: 236px minmax(0, 1fr);
+  gap: 0;
+  max-width: 1240px;
+  margin: 0 auto;
+}
+
+/* ---------- Sidebar ---------- */
+.sidebar {
+  position: sticky;
+  top: 56px;
+  align-self: start;
+  height: calc(100vh - 56px);
+  overflow-y: auto;
+  padding: 24px 16px 48px;
+  background: var(--sidebar);
+  border-right: 1px solid var(--sidebar-border);
+}
+.sidebar__heading {
+  font-size: var(--text-2xs);
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
+  padding: 0 10px 6px;
+}
+.sidebar__group {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  margin-bottom: 18px;
+}
+.sidebar__group:last-child { margin-bottom: 0; }
+.sidebar__link {
+  font-size: 13px;
+  text-decoration: none;
+  padding: 6px 10px;
+  border-radius: 4px;
+  color: var(--foreground);
+}
+.sidebar__link:hover { background: var(--sidebar-accent); color: var(--foreground); }
+
+/* ---------- Main ---------- */
+.content { padding: 48px 56px 120px; max-width: 840px; }
+
+.section { scroll-margin-top: 76px; }
+
+.rule { border: 0; border-top: 1px solid var(--border); margin: 48px 0; }
+
+/* Tracked uppercase micro-label — the design's most repeated motif.
+   Weight is deliberately NOT set here: most eyebrows inherit the body
+   weight (300). Only the section lead, the sidebar headings and table
+   headers are 500, and those set it themselves. */
+.eyebrow {
+  font-size: var(--text-2xs);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
+}
+.eyebrow--lead { display: block; font-weight: 500; margin-bottom: 10px; }
+.eyebrow--field { display: block; margin-bottom: 6px; }
+.eyebrow--caption { display: block; margin: 0 0 8px; }
+.eyebrow--caption-tight { display: block; margin: 0 0 10px; }
+.eyebrow--block { display: block; margin: 24px 0 8px; }
+.eyebrow--block-lg { display: block; margin: 28px 0 8px; }
+
+.hero-title { font-size: var(--text-5xl); line-height: 1.05; margin: 0 0 14px; }
+
+.lead {
+  font-size: var(--text-base);
+  line-height: 1.6;
+  color: var(--muted-foreground);
+  margin: 0 0 24px;
+  max-width: 64ch;
+  text-wrap: pretty;
+}
+
+.section__title { margin: 0 0 10px; }
+
+/* Endpoint headings — /health, /shipments */
+.endpoint {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.endpoint__path {
+  margin: 0;
+  font-size: var(--text-2xl);
+  font-family: var(--font-mono);
+  letter-spacing: -0.01em;
+}
+
+.prose {
+  color: var(--muted-foreground);
+  margin: 0 0 20px;
+  max-width: 66ch;
+  text-wrap: pretty;
+}
+/* The design's paragraph spacing scale, bottom margin: */
+.prose--flush { margin-bottom: 0; }
+.prose--gap-xs { margin-bottom: 12px; }
+.prose--gap-sm { margin-bottom: 14px; }
+.prose--tight { margin-bottom: 16px; }
+.prose--gap-lg { margin-bottom: 24px; }
+.prose--sm { font-size: var(--text-xsm); }
+
+.subhead { margin: 0 0 8px; }
+.subhead--spaced { margin: 20px 0 8px; }
+.subhead--gap { margin: 28px 0 8px; }
+
+.badge-row { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+.button-row { display: flex; gap: 8px; flex-wrap: wrap; }
+
+/* ---------- Code ---------- */
+.codeblock {
+  margin: 0;
+  padding: 14px 16px;
+  background: var(--muted);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  font-size: 12.5px;
+  line-height: 1.65;
+  overflow-x: auto;
+}
+.codeblock--gap { margin-bottom: 20px; }
+.codeblock--gap-sm { margin-bottom: 16px; }
+
+/* Inline code chip, used throughout prose and table cells. */
+.code {
+  font-size: 12px;
+  background: var(--muted);
+  padding: 1px 5px;
+  border-radius: 3px;
+}
+/* Bare inline code — no chip background. */
+.code-sm { font-size: 12px; }
+.code-md { font-size: 12.5px; }
+.code-lg { font-size: 13px; }
+.code-key { font-size: 12.5px; font-weight: 600; }
+
+/* ---------- Tables ---------- */
+.table-wrap {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+.table-wrap--gap { margin-bottom: 16px; }
+.table-wrap--gap-lg { margin-bottom: 20px; }
+.table-wrap--gap-xl { margin-bottom: 28px; }
+
+.table { width: 100%; border-collapse: collapse; font-size: var(--text-xsm); }
+.table thead tr { background: var(--muted); }
+.table th {
+  text-align: left;
+  padding: 10px 14px;
+  font-size: var(--text-2xs);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
+  font-weight: 500;
+}
+.table td { padding: 10px 14px; border-top: 1px solid var(--border); }
+/* A table with no <thead> has no border above its first row. */
+.table tbody tr:first-child td { border-top: 0; }
+.table thead + tbody tr:first-child td { border-top: 1px solid var(--border); }
+
+/* Denser rhythm used by the reference tables. */
+.table--dense th,
+.table--dense td { padding: 9px 14px; }
+/* Dense head, standard body — the confirmation-gates table. */
+.table--dense-head th { padding: 9px 14px; }
+
+.table__label { color: var(--muted-foreground); }
+.table__mono { font-family: var(--font-mono); font-size: 12.5px; }
+
+.col-label { width: 22%; }
+.col-type { width: 80px; }
+.col-http { width: 56px; }
+.col-header { width: 40%; }
+
+/* ---------- Cards ---------- */
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.card-grid--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.card-grid--gap { margin-bottom: 20px; }
+.card-grid--gap-lg { margin-bottom: 24px; }
+
+.card {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 16px;
+}
+.card--tight { padding: 14px 16px; }
+.card__title { margin: 0 0 6px; }
+.card__body {
+  color: var(--muted-foreground);
+  margin: 0;
+  font-size: var(--text-xsm);
+  line-height: 1.6;
+}
+
+/* Status-field enumerations inside a card. */
+.enum {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: var(--text-xsm);
+}
+.enum__intro {
+  color: var(--muted-foreground);
+  margin: 6px 0 10px;
+  font-size: var(--text-xs);
+}
+
+/* Server facts — label/value pairs in a bordered panel. */
+.panel {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.spec {
+  display: grid;
+  grid-template-columns: 150px minmax(0, 1fr);
+  gap: 10px;
+  font-size: var(--text-xsm);
+}
+.spec__label { color: var(--muted-foreground); }
+.endpoint-field {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding-top: 4px;
+}
+
+/* Example-prompt cards. */
+.prompt-card__label {
+  font-size: var(--text-2xs);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
+  margin-bottom: 8px;
+}
+.prompt-card__quote { margin: 0; font-size: var(--text-sm); line-height: 1.6; }
+
+/* ---------- Lists ---------- */
+.steps {
+  margin: 0 0 24px;
+  padding-left: 20px;
+  font-size: var(--text-sm);
+  line-height: 1.7;
+  color: var(--foreground);
+}
+.steps--loose { margin-bottom: 20px; line-height: 1.75; }
+
+/* Numbered connect flow. */
+.flow { display: flex; flex-direction: column; gap: 20px; }
+.flow__step {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr);
+  gap: 14px;
+  align-items: start;
+}
+.flow__num {
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  background: var(--primary);
+  color: var(--primary-foreground);
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+  font-weight: 600;
+}
+.flow__title { margin: 2px 0 6px; }
+.flow__body {
+  color: var(--muted-foreground);
+  margin: 0;
+  font-size: var(--text-xsm);
+  line-height: 1.6;
+}
+
+/* ---------- Definition rows (capabilities, security) ---------- */
+.rows { display: flex; flex-direction: column; gap: 2px; }
+
+.row {
+  display: grid;
+  grid-template-columns: 200px minmax(0, 1fr);
+  gap: 16px;
+  padding: 16px 0;
+  border-top: 1px solid var(--border);
+}
+.row:last-child { border-bottom: 1px solid var(--border); }
+.row__title { margin: 0 0 4px; }
+.row__access { font-size: var(--text-xs); color: var(--muted-foreground); }
+.row__body {
+  margin: 0;
+  font-size: var(--text-xsm);
+  line-height: 1.65;
+  color: var(--muted-foreground);
+}
+
+/* Security rows use a narrower label column and a tighter rhythm. */
+.row--spec { grid-template-columns: 180px minmax(0, 1fr); padding: 14px 0; }
+.row__term { font-size: var(--text-xsm); font-weight: 500; }
+.row__def {
+  font-size: var(--text-xsm);
+  color: var(--muted-foreground);
+  line-height: 1.6;
+}
+
+.footnote { color: var(--muted-foreground); margin: 16px 0 0; font-size: var(--text-xsm); }
+.colophon { color: var(--muted-foreground); margin: 32px 0 0; font-size: var(--text-xs); }
+
+/* ============================================================
+   Responsive
+
+   The design is specified at desktop width only. These rules are
+   an addition, not a translation: below the DS `lg` breakpoint the
+   two-column shell would otherwise overflow horizontally. Desktop
+   rendering above 1024px is untouched.
+   ============================================================ */
+@media (max-width: 64rem) {
+  .shell { grid-template-columns: minmax(0, 1fr); }
+
+  .sidebar {
+    position: static;
+    height: auto;
+    overflow-y: visible;
+    border-right: 0;
+    border-bottom: 1px solid var(--sidebar-border);
+    padding: 16px 20px 20px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 4px 24px;
+    align-content: start;
+  }
+  .sidebar__heading { padding: 8px 10px 4px; }
+
+  .content { padding: 32px 20px 96px; }
+}
+
+@media (max-width: 48rem) {
+  .site-header { padding: 0 16px; gap: 12px; }
+  .site-header__tagline,
+  .site-header__rule { display: none; }
+
+  .card-grid,
+  .card-grid--3 { grid-template-columns: minmax(0, 1fr); }
+
+  .spec { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+  .spec__label { margin-top: 8px; }
+
+  .row,
+  .row--spec { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+
+  .hero-title { font-size: var(--text-4xl); }
+
+  /* Reference tables carry more columns than a phone can show; let the
+     table scroll inside its own rounded container rather than the page. */
+  .table-wrap { overflow-x: auto; }
+  .table { min-width: 520px; }
+}

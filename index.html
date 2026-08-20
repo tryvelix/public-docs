@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>Velix developer documentation</title>
+<meta name="description" content="Build on your Velix reconciliation data — a versioned REST API for system-to-system sync, and an MCP server that lets an AI agent work under your own permissions.">
+<link rel="canonical" href="https://docs.tryvelix.com/">
+
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Velix developer documentation">
+<meta property="og:title" content="Velix developer documentation">
+<meta property="og:description" content="Build on your Velix reconciliation data — a versioned REST API for system-to-system sync, and an MCP server that lets an AI agent work under your own permissions.">
+<meta property="og:url" content="https://docs.tryvelix.com/">
+<meta name="twitter:card" content="summary">
+
+<!-- Cactus Classical Serif (display) + Inter (UI). Loaded here rather than
+     via @import in tokens.css so the font CSS downloads in parallel. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cactus+Classical+Serif&family=Inter:wght@100..900&display=swap">
+
+<link rel="stylesheet" href="assets/css/tokens.css">
+<link rel="stylesheet" href="assets/css/ui-kit.css">
+<link rel="stylesheet" href="assets/css/docs.css">
+</head>
+<body>
+
+<div class="page">
+
+  <header class="site-header">
+    <div class="site-header__brand">
+      <!-- Velix wordmark — inline vector art, inks from the
+           --brand-logo-* tokens. -->
+      <svg class="velix-logo" role="img" aria-label="Velix" viewBox="0 0 276 69">
+        <defs>
+          <linearGradient id="velix-logo-gradient" x1="0" x2="1" y1="0" y2="0" gradientTransform="translate(478.83 299.47)scale(79.81)" gradientUnits="userSpaceOnUse">
+            <stop offset="0" stop-color="var(--brand-logo-gradient-from)"></stop>
+            <stop offset="1" stop-color="var(--brand-logo-gradient-to)"></stop>
+          </linearGradient>
+        </defs>
+        <path fill-rule="nonzero" fill="url(#velix-logo-gradient)" transform="translate(-283.26 -263.52)" d="m547.38 267.17 11.26 8.28-.06 21.4h-10.61v-13.22l-49.28 48.14-11.66-8.58 9.24-28.69-9.86 7.82-7.58-9.55 23.68-18.78 10.66 7.83-10.23 28.11z"></path>
+        <path fill-rule="nonzero" fill="var(--brand-logo-ink-dark)" d="M90.02 39.77H60.45c.52 10.87 6.09 17.57 14.35 17.57 5.65 0 10.26-3.22 12.78-7.31l2.26.96c-2.35 7.48-8.96 13.74-18.61 13.74-12.87 0-20.09-10.44-20.09-22 0-15.13 8.78-24.35 21.39-24.35 11.91 0 17.48 9.48 17.48 21.39zm-9.92-3.82c-.43-8.09-2.96-13.65-9.04-13.65s-9.74 5.31-10.52 13.65h19.57z"></path>
+        <path fill-rule="nonzero" fill="var(--brand-logo-ink-dark)" d="M169.94 56.47l-7.65-11.04-8 10.96c-1.65 2.17-.61 3.74 4 4.26v2.87h-16.44v-2.87c2.17-.52 4.61-1.83 6.44-4.26l11.57-14.35-11.13-15.92c-1.48-2.17-2.7-3.22-5.83-3.57v-2.96h21.22v2.96c-5.04.35-5.74 1.39-3.65 4.26l6.7 9.57 7.13-9.57c1.57-2.26.52-3.83-4-4.26v-2.96h16.44v2.96c-2.26.43-4.7 1.83-6.52 4.17l-10.61 13.13 12.18 17.31c1.48 2.09 2.7 3.13 5.74 3.48v2.87H166.4v-2.87c4.87-.52 5.39-1.48 3.57-4.17zM33.73 64.08l20.44-50.49c1.65-4 3.04-4.78 7.13-5.31V5.41H41.65v2.87c8.61.52 8.78 2.61 6.7 7.91l-14.7 36.79-14.52-37.31C17.3 11.15 18.09 8.8 26 8.28V5.41H0v2.87c4.52.61 5.57 1.39 6.78 4.35l20.7 51.44h6.26z"></path>
+        <path fill-rule="nonzero" fill="var(--brand-logo-ink-dark)" d="M128.35 12.52c3.65 0 6.35-2.61 6.35-6.26S132 0 128.35 0s-6.52 2.7-6.52 6.26 2.7 6.26 6.52 6.26M133.05 55.32V18.35h-2.09l-12.46 3.32-.77 2.81.88.22c3.74.44 4.78 2.17 4.78 5.31v25.31c0 3.65-2.09 4.52-5.83 5.31v2.87h21.4v-2.87c-3.74-.78-5.92-1.65-5.92-5.31z"></path>
+        <path fill-rule="nonzero" fill="var(--brand-logo-ink-dark)" d="M108.57 57.39c-.95 2.16-1.95 3.33-3.02 3.44-1.01.11-1.54-.47-1.59-1.76-.02-.62.05-1.27.22-1.96L117.52.81a46.4 46.4 0 0 1-7.75 3.17c-2.64.8-5.63 1.41-8.96 1.83l-.45 1.67c1.79-.2 3.06-.1 3.83.28.76.38 1.17 1.08 1.2 2.11.02.51-.08 1.24-.29 2.19l-10 41.41c-.51 2.06-.74 3.89-.68 5.48.07 2.15.69 3.78 1.84 4.86s2.82 1.51 4.99 1.27c2.03-.22 3.89-1.03 5.59-2.43 1.31-1.08 2.36-2.64 3.14-4.66l-1.43-.61z"></path>
+      </svg>
+      <span class="site-header__rule"></span>
+      <span class="site-header__tagline">Developer documentation</span>
+    </div>
+    <div class="site-header__links">
+      <a class="site-header__link" href="https://app.tryvelix.com">app.tryvelix.com</a>
+      <a class="site-header__link" href="mailto:support@tryvelix.com">Support</a>
+    </div>
+  </header>
+
+  <div class="shell">
+
+    <nav class="sidebar" aria-label="Documentation">
+      <div>
+        <div class="sidebar__heading">Getting started</div>
+        <div class="sidebar__group">
+          <a class="sidebar__link" href="#overview">Overview</a>
+          <a class="sidebar__link" href="#surfaces">Two integration surfaces</a>
+          <a class="sidebar__link" href="#api-keys">API keys &amp; permissions</a>
+        </div>
+      </div>
+
+      <div>
+        <div class="sidebar__heading">Data API</div>
+        <div class="sidebar__group">
+          <a class="sidebar__link" href="#quickstart">Quickstart</a>
+          <a class="sidebar__link" href="#health">GET /health</a>
+          <a class="sidebar__link" href="#shipments">GET /shipments</a>
+          <a class="sidebar__link" href="#response">Reading the response</a>
+          <a class="sidebar__link" href="#errors">Errors &amp; rate limits</a>
+          <a class="sidebar__link" href="#sync">Incremental sync</a>
+        </div>
+      </div>
+
+      <div>
+        <div class="sidebar__heading">MCP server</div>
+        <div class="sidebar__group">
+          <a class="sidebar__link" href="#connector">Claude connector</a>
+          <a class="sidebar__link" href="#install">Connect it</a>
+          <a class="sidebar__link" href="#capabilities">What it can do</a>
+          <a class="sidebar__link" href="#authority">Permissions &amp; data access</a>
+          <a class="sidebar__link" href="#confirm">Confirmation gates</a>
+          <a class="sidebar__link" href="#prompts">Example prompts</a>
+        </div>
+      </div>
+
+      <div>
+        <div class="sidebar__heading">Reference</div>
+        <div class="sidebar__group">
+          <a class="sidebar__link" href="#security">Security &amp; data handling</a>
+          <a class="sidebar__link" href="#support">Support</a>
+        </div>
+      </div>
+    </nav>
+
+    <main class="content">
+
+      <section class="section" id="overview">
+        <span class="eyebrow eyebrow--lead">Velix platform</span>
+        <h1 class="hero-title">Build on your reconciliation data</h1>
+        <p class="lead">Velix is a financial operations platform for logistics companies. Everything your team reconciles, bills, and disputes in the app is reachable programmatically — either as a versioned REST API for your ERP, or as an MCP server that lets an AI agent do the work under your own permissions.</p>
+        <div class="button-row">
+          <a class="vx-btn vx-btn-brand" href="#quickstart">Data API quickstart</a>
+          <a class="vx-btn vx-btn-outline" href="#connector">Set up the Claude connector</a>
+        </div>
+      </section>
+
+      <hr class="rule">
+
+      <section class="section" id="surfaces">
+        <h2 class="section__title">Two integration surfaces</h2>
+        <p class="prose">They authenticate differently and are built for different jobs. Pick by who is calling: a system, or a person's agent.</p>
+        <div class="table-wrap">
+          <table class="table">
+            <thead>
+              <tr>
+                <th class="col-label"><span class="sr-only">Aspect</span></th>
+                <th>Data API</th>
+                <th>MCP server</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="table__label">Built for</td>
+                <td>System-to-system sync — ERP, data warehouse, customer portal</td>
+                <td>AI agents acting for a signed-in Velix user</td>
+              </tr>
+              <tr>
+                <td class="table__label">Credential</td>
+                <td>A long-lived API key, created in the dashboard and scoped to your organization</td>
+                <td>An OAuth 2.1 bearer token minted by WorkOS AuthKit at connect time. No static secret to store</td>
+              </tr>
+              <tr>
+                <td class="table__label">Authority</td>
+                <td>The permissions granted to the key, e.g. <code class="code">velix:api:shipments:read</code></td>
+                <td>The acting user's own authority — role, granted <code class="code">velix:read</code>/<code class="code">velix:write</code>, and the tenant's enabled modules</td>
+              </tr>
+              <tr>
+                <td class="table__label">Surface</td>
+                <td>Read endpoints over shipment reconciliation data</td>
+                <td>Around a hundred tools spanning reconciliation, documents, billing, and disputes — reads and writes</td>
+              </tr>
+              <tr>
+                <td class="table__label">Endpoint</td>
+                <td><code class="code">https://api.tryvelix.com</code></td>
+                <td><code class="code">POST https://app.tryvelix.com/mcp</code></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <hr class="rule">
+
+      <section class="section" id="api-keys">
+        <h2 class="section__title">API keys &amp; permissions</h2>
+        <p class="prose">API keys authenticate the Data API. They belong to your organization, not to a person, so they keep working when staff change. The MCP server does not use them — it runs an OAuth flow instead.</p>
+
+        <h3 class="h4 subhead">Create a key</h3>
+        <ol class="steps">
+          <li>Sign in to <a href="https://app.tryvelix.com">app.tryvelix.com</a>.</li>
+          <li>Open <strong>Settings → API tokens</strong>. The page is titled <em>API keys</em> — create and manage keys for programmatic access.</li>
+          <li>Choose <strong>Create API key</strong>, name it after the system that will use it, and grant <code class="code">velix:api:shipments:read</code>.</li>
+          <li>Copy the key immediately. It is shown once and cannot be retrieved again.</li>
+        </ol>
+
+        <aside class="vx-alert vx-alert-warning vx-alert-stacked">
+          <h3 class="h5 vx-alert-title">Treat a key like a password</h3>
+          <div class="vx-alert-desc">Store it in your secret manager, never in source control or a browser. A key grants access to every shipment in your organization. Revoke a leaked key from the same settings page — revoked keys stop working immediately and return <code>401 UNAUTHORIZED</code>.</div>
+        </aside>
+
+        <h3 class="h4 subhead--gap">Rotating</h3>
+        <p class="prose prose--flush">Create the replacement first, deploy it, confirm traffic has moved, then revoke the old key. Several keys can be active at once, so rotation needs no downtime.</p>
+      </section>
+
+      <hr class="rule">
+
+      <section class="section" id="quickstart">
+        <h2 class="section__title">Quickstart</h2>
+        <p class="prose">Every request except <code class="code">/health</code> carries a bearer token. Send the version header too, so a future release cannot change the shape of your responses.</p>
+
+        <div class="card-grid card-grid--gap">
+          <div class="card card--tight">
+            <span class="eyebrow eyebrow--field">Production</span>
+            <code class="code-lg">https://api.tryvelix.com</code>
+          </div>
+          <div class="card card--tight">
+            <span class="eyebrow eyebrow--field">Staging</span>
+            <code class="code-lg">https://api-staging.tryvelix.com</code>
+          </div>
+        </div>
+
+        <span class="eyebrow eyebrow--caption">Headers</span>
+        <pre class="codeblock codeblock--gap">Authorization: Bearer &lt;your-api-key&gt;
+API-Version: 2026-07-17</pre>
+
+        <p class="prose prose--sm prose--flush">The current version is <code class="code">2026-07-17</code>. Omitting the header uses the latest version; an unsupported value returns <code class="code">400 BAD_REQUEST</code>.</p>
+
+        <span class="eyebrow eyebrow--block">First call — cURL</span>
+        <pre class="codeblock codeblock--gap-sm">curl "https://api.tryvelix.com/shipments?limit=10" \
+  -H "Authorization: Bearer $VELIX_API_KEY" \
+  -H "API-Version: 2026-07-17"</pre>
+
+        <span class="eyebrow eyebrow--block">First call — TypeScript</span>
+        <pre class="codeblock">const res = await fetch('https://api.tryvelix.com/shipments?limit=10', {
+  headers: {
+    Authorization: `Bearer ${process.env.VELIX_API_KEY}`,
+    'API-Version': '2026-07-17',
+  },
+})
+
+if (!res.ok) {
+  const { error } = await res.json()
+  throw new Error(`${error.code}: ${error.message}`)
+}
+
+const { shipments, cursor, hasMore } = await res.json()</pre>
+      </section>
+
+      <hr class="rule">
+
+      <section class="section" id="health">
+        <div class="endpoint">
+          <span class="vx-badge vx-badge-sm vx-badge-secondary">GET</span>
+          <h2 class="endpoint__path">/health</h2>
+        </div>
+        <p class="prose prose--tight">Connectivity check. The one endpoint that needs no authentication — use it in deploy smoke tests and uptime monitors.</p>
+        <pre class="codeblock">{
+  "status": "ok",
+  "timestamp": "2026-04-01T12:00:00.000Z",
+  "version": "abc123",
+  "apiVersion": "2026-07-17"
+}</pre>
+      </section>
+
+      <hr class="rule">
+
+      <section class="section" id="shipments">
+        <div class="endpoint">
+          <span class="vx-badge vx-badge-sm vx-badge-secondary">GET</span>
+          <h2 class="endpoint__path">/shipments</h2>
+          <span class="vx-badge vx-badge-sm vx-badge-info">velix:api:shipments:read</span>
+        </div>
+        <p class="prose">Shipment reconciliation data for your business: what was quoted, what the carrier invoiced, and the variance between them. Every result is scoped to your organization automatically — there is no cross-tenant read.</p>
+
+        <span class="eyebrow eyebrow--caption-tight">Query parameters</span>
+        <div class="table-wrap table-wrap--gap">
+          <table class="table table--dense">
+            <thead>
+              <tr>
+                <th>Parameter</th>
+                <th class="col-type">Type</th>
+                <th>Description</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td class="table__mono">customer</td><td class="table__label">string</td><td>Customer name, case-insensitive partial match</td></tr>
+              <tr><td class="table__mono">shipmentId</td><td class="table__label">string</td><td>Exact tracking number</td></tr>
+              <tr><td class="table__mono">carrier</td><td class="table__label">string</td><td>Exact carrier name, e.g. UPS or FedEx</td></tr>
+              <tr><td class="table__mono">dateFrom</td><td class="table__label">date</td><td>Inclusive start of the service date range (YYYY-MM-DD)</td></tr>
+              <tr><td class="table__mono">dateTo</td><td class="table__label">date</td><td>Inclusive end of the service date range</td></tr>
+              <tr><td class="table__mono">updatedSince</td><td class="table__label">datetime</td><td>Only shipments updated after this ISO 8601 timestamp, strictly greater than</td></tr>
+              <tr><td class="table__mono">limit</td><td class="table__label">integer</td><td>Page size, 1–500. Defaults to 100</td></tr>
+              <tr><td class="table__mono">cursor</td><td class="table__label">string</td><td>Opaque cursor from a previous response. Do not decode or construct it</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="prose prose--sm">Filters combine with AND. Results are ordered by a stable internal id, so a paginated traversal cannot duplicate or skip rows while data changes underneath it.</p>
+
+        <span class="eyebrow eyebrow--caption">Response</span>
+        <pre class="codeblock">{
+  "shipments": [
+    {
+      "id": "match-001",
+      "shipmentId": "1Z999AA10123456784",
+      "customer": "Acme Corp",
+      "carrier": "UPS",
+      "status": "MATCHED",
+      "reconciliationStatus": "DISCREPANCY",
+      "quoteTotal": 5000,
+      "invoiceTotal": 5100,
+      "variance": 100,
+      "currency": "CAD",
+      "updatedAt": "2026-03-20T14:30:00.000Z",
+      "products": [
+        { "name": "Widget A", "quantity": 10 }
+      ],
+      "entries": [
+        {
+          "type": "QUOTE",
+          "source": "DOCUMENT",
+          "totalAmount": 5000,
+          "baseAmount": 4200,
+          "fuelAmount": 500,
+          "taxAmount": 300,
+          "occurredAt": "2026-03-18T10:00:00.000Z"
+        },
+        {
+          "type": "CARRIER_INVOICE",
+          "source": "INTEGRATION",
+          "totalAmount": 5100,
+          "baseAmount": 4300,
+          "fuelAmount": 500,
+          "taxAmount": 300,
+          "occurredAt": "2026-03-20T14:30:00.000Z"
+        }
+      ]
+    }
+  ],
+  "cursor": "eyJtYXRjaElkIjoibWF0Y2gtMDAxIn0=",
+  "hasMore": true
+}</pre>
+      </section>
+
+      <hr class="rule">
+
+      <section class="section" id="response">
+        <h2 class="section__title">Reading the response</h2>
+
+        <h3 class="h4 subhead--spaced">Money is always cents</h3>
+        <p class="prose prose--gap-xs">Every monetary field — <code class="code">quoteTotal</code>, <code class="code">invoiceTotal</code>, <code class="code">variance</code>, and the per-entry amounts — is an integer number of cents. <code class="code">5100</code> means $51.00. <code class="code">variance</code> is <code class="code">invoiceTotal - quoteTotal</code>: positive means the carrier charged more than was quoted.</p>
+        <p class="prose">When one match covers several shipments — a bundled carrier invoice, say — the match totals are split across those shipments in proportion to their line-item amounts. Each row carries its own slice, so summing across the shipments returns the match total exactly, and never the unsplit total.</p>
+
+        <h3 class="h4 subhead--spaced">Status fields</h3>
+        <div class="card-grid card-grid--gap">
+          <div class="card">
+            <code class="code-key">status</code>
+            <p class="enum__intro">The match state.</p>
+            <div class="enum">
+              <div><code class="code-sm">MATCHED</code> — quote and invoice are linked</div>
+              <div><code class="code-sm">UNMATCHED</code> — only one side exists</div>
+              <div><code class="code-sm">PARTIAL_MATCH</code> — partially linked across line items</div>
+            </div>
+          </div>
+          <div class="card">
+            <code class="code-key">reconciliationStatus</code>
+            <p class="enum__intro">The financial result.</p>
+            <div class="enum">
+              <div><code class="code-sm">MATCH</code> — amounts agree</div>
+              <div><code class="code-sm">DISCREPANCY</code> — amounts differ; investigate the variance</div>
+              <div><code class="code-sm">UNRECONCILED</code> — not yet reconciled</div>
+              <div><code class="code-sm">null</code> — reconciliation not attempted</div>
+            </div>
+          </div>
+        </div>
+
+        <h3 class="h4 subhead--spaced">The entries timeline</h3>
+        <p class="prose prose--flush"><code class="code">entries</code> holds the financial events for a shipment, oldest first. <code class="code">type</code> is <code class="code">QUOTE</code> (expected cost) or <code class="code">CARRIER_INVOICE</code> (actual charge); <code class="code">source</code> says where it came from, such as <code class="code">DOCUMENT</code> for an uploaded file or <code class="code">INTEGRATION</code> for a carrier feed. Base, fuel, and tax amounts break the total down and may be <code class="code">null</code>. Post GL entries from these components rather than the total alone, and use a new entry's <code class="code">occurredAt</code> to spot late surcharges and invoice corrections.</p>
+      </section>
+
+      <hr class="rule">
+
+      <section class="section" id="errors">
+        <h2 class="section__title">Errors &amp; rate limits</h2>
+        <p class="prose prose--tight">Every failure returns the same envelope. Branch on <code class="code">error.code</code>, which is drawn from a small stable set; show <code class="code">error.message</code> to humans.</p>
+        <pre class="codeblock codeblock--gap">{
+  "error": {
+    "code": "VALIDATION_FAILED",
+    "message": "limit: Parameter 'limit' must be between 1 and 500",
+    "details": [
+      {
+        "field": "limit",
+        "code": "custom",
+        "message": "Parameter 'limit' must be between 1 and 500"
+      }
+    ]
+  }
+}</pre>
+        <p class="prose prose--sm prose--tight">The <code class="code">details</code> array appears on validation failures only, with one entry per offending field.</p>
+
+        <div class="table-wrap table-wrap--gap-xl">
+          <table class="table table--dense">
+            <thead>
+              <tr>
+                <th class="col-http">HTTP</th>
+                <th>Code</th>
+                <th>What to do</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>400</td><td class="table__mono">VALIDATION_FAILED</td><td>A parameter or cursor is malformed or out of range. Fix the fields named in <code class="code-sm">details</code></td></tr>
+              <tr><td>400</td><td class="table__mono">BAD_REQUEST</td><td>Unsupported <code class="code-sm">API-Version</code>. Send a supported version</td></tr>
+              <tr><td>401</td><td class="table__mono">UNAUTHORIZED</td><td>Missing, invalid, or revoked key. Send a valid bearer token, or create a new key</td></tr>
+              <tr><td>403</td><td class="table__mono">FORBIDDEN</td><td>The key lacks the permission, or the organization is not linked to a Velix business. Contact support</td></tr>
+              <tr><td>429</td><td class="table__mono">RATE_LIMITED</td><td>Wait for the <code class="code-sm">Retry-After</code> period, then retry with backoff</td></tr>
+              <tr><td>500</td><td class="table__mono">INTERNAL</td><td>Retry after a short delay; contact support if it persists</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3 class="h4 subhead">Rate limits</h3>
+        <p class="prose prose--gap-sm">100 requests per 60-second window, per API key. Authenticated responses carry the current window state, so a well-behaved client rarely sees a 429.</p>
+        <div class="table-wrap">
+          <table class="table table--dense">
+            <tbody>
+              <tr><td class="table__mono col-header">X-RateLimit-Limit</td><td class="table__label">Requests allowed per window</td></tr>
+              <tr><td class="table__mono">X-RateLimit-Remaining</td><td class="table__label">Requests left in the current window</td></tr>
+              <tr><td class="table__mono">X-RateLimit-Reset</td><td class="table__label">Unix timestamp when the window resets</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <hr class="rule">
+
+      <section class="section" id="sync">
+        <h2 class="section__title">Incremental sync</h2>
+        <p class="prose">The pattern is the one Stripe uses: filters narrow the result set, cursors walk it in stable order. <code class="code">updatedSince</code> is a filter, not a sort key — results stay ordered by internal id, which is what makes pagination deterministic.</p>
+
+        <ol class="steps steps--loose">
+          <li><strong>First sync.</strong> Fetch everything with no <code class="code">updatedSince</code>, paginating until <code class="code">hasMore</code> is false.</li>
+          <li><strong>Record the high-water mark.</strong> Across the <em>whole</em> result set, take the maximum <code class="code">updatedAt</code> and store it.</li>
+          <li><strong>Next sync.</strong> Pass that timestamp as <code class="code">updatedSince</code> and again paginate to the end.</li>
+          <li><strong>Advance the mark</strong> to the new maximum. If the sync returned nothing, keep the old value.</li>
+        </ol>
+
+        <aside class="vx-alert vx-alert-info vx-alert-stacked">
+          <h3 class="h5 vx-alert-title">Finish paginating before you move the mark</h3>
+          <div class="vx-alert-desc">Page two can hold shipments with an earlier <code>updatedAt</code> than page one. Advancing the timestamp after the first page silently skips them.</div>
+        </aside>
+
+        <span class="eyebrow eyebrow--block">A full traversal</span>
+        <pre class="codeblock codeblock--gap">async function* syncShipments(updatedSince) {
+  let cursor
+  do {
+    const params = new URLSearchParams({ limit: '500' })
+    if (updatedSince) params.set('updatedSince', updatedSince)
+    if (cursor) params.set('cursor', cursor)
+
+    const res = await fetch(`https://api.tryvelix.com/shipments?${params}`, {
+      headers: {
+        Authorization: `Bearer ${process.env.VELIX_API_KEY}`,
+        'API-Version': '2026-07-17',
+      },
+    })
+    const page = await res.json()
+    yield* page.shipments
+    cursor = page.hasMore ? page.cursor : undefined
+  } while (cursor)
+}</pre>
+
+        <h3 class="h4 subhead">If data changes mid-sync</h3>
+        <p class="prose prose--gap-xs">A shipment that picks up a new carrier invoice while you are paginating may or may not appear in the current pass — either is fine. Its <code class="code">updatedAt</code> is now past your mark, so the next sync returns it. Nothing is lost.</p>
+        <p class="prose prose--flush">Daily is the right cadence for most volumes, weekly for low ones. On each pass, compare the returned totals against your stored values and post an adjustment for the difference — the <code class="code">entries</code> array tells you exactly which charges are new.</p>
+      </section>
+
+      <hr class="rule">
+
+      <section class="section" id="connector">
+        <div class="badge-row">
+          <span class="vx-badge vx-badge-sm vx-badge-constructive">Claude connector</span>
+          <span class="vx-badge vx-badge-sm vx-badge-outline">MCP server</span>
+        </div>
+        <h2 class="section__title">Velix for Claude</h2>
+        <p class="prose">The Velix MCP server lets Claude work inside your Velix tenant: read reconciliation and billing data, answer questions about variances, draft invoices, and prepare carrier disputes — all under the authority of the person who connected it, never more.</p>
+
+        <div class="card-grid card-grid--gap">
+          <div class="card">
+            <h3 class="h5 card__title">Who it's for</h3>
+            <p class="card__body">Operations and finance teams at logistics companies who already run reconciliation, billing, and disputes in Velix, and want to ask questions and prepare work in natural language instead of clicking through tables.</p>
+          </div>
+          <div class="card">
+            <h3 class="h5 card__title">What it isn't</h3>
+            <p class="card__body">It is not a second, looser way into Velix. There is no agent role and no capability an agent has that the connecting user lacks in the app. Feature parity is both the floor and the ceiling.</p>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="spec">
+            <span class="spec__label">Server name</span><span><code class="code-md">velix</code> v1.0.0</span>
+            <span class="spec__label">Transport</span><span>Streamable HTTP, stateless — a fresh server per request, no sessions</span>
+            <span class="spec__label">Methods</span><span><code class="code-md">POST</code> only. There is no server-initiated stream, so long-running work is polled with status tools</span>
+            <span class="spec__label">Auth</span><span>OAuth 2.1 with WorkOS AuthKit. Verify-only resource server; discovery at <code class="code-md">/.well-known/oauth-protected-resource</code></span>
+            <span class="spec__label">Scope</span><span>One tenant per connection</span>
+          </div>
+          <div class="endpoint-field">
+            <span class="eyebrow">Endpoint</span>
+            <!-- Copy field — behaviour in assets/js/copy-field.js -->
+            <button type="button" class="vx-copy vx-copy-field" data-copy-value="https://app.tryvelix.com/mcp" aria-label="Copy https://app.tryvelix.com/mcp">
+              <span class="vx-copy-val">https://app.tryvelix.com/mcp</span>
+              <span class="vx-copy-act"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path></svg></span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <hr class="rule">
+
+      <section class="section" id="install">
+        <h2 class="section__title">Connect it</h2>
+        <p class="prose">You need an active Velix account. Nothing is created or configured in Velix beforehand — the connection carries your existing role and permissions.</p>
+
+        <div class="flow">
+          <div class="flow__step">
+            <div class="flow__num" aria-hidden="true">1</div>
+            <div>
+              <h3 class="h5 flow__title">Add the connector in Claude</h3>
+              <p class="flow__body">In Claude, open Settings → Connectors, find Velix in the directory, and choose Connect.</p>
+            </div>
+          </div>
+          <div class="flow__step">
+            <div class="flow__num" aria-hidden="true">2</div>
+            <div>
+              <h3 class="h5 flow__title">Sign in to Velix and approve access</h3>
+              <p class="flow__body">Velix hands you to its own sign-in, then asks you to approve the connection for one organization. If you belong to several, pick the one this connection should act on.</p>
+            </div>
+          </div>
+          <div class="flow__step">
+            <div class="flow__num" aria-hidden="true">3</div>
+            <div>
+              <h3 class="h5 flow__title">Confirm what you connected</h3>
+              <p class="flow__body">Ask Claude to describe the session. It will report the business it is acting for, your role, the permissions granted, and which modules are enabled — the same answer every tool gates on.</p>
+            </div>
+          </div>
+        </div>
+
+        <span class="eyebrow eyebrow--block-lg">Other MCP clients</span>
+        <p class="prose prose--gap-xs">Any client that speaks Streamable HTTP and OAuth 2.1 can connect. Point it at the endpoint below and let it run discovery; client identity uses Client ID Metadata Documents rather than dynamic registration.</p>
+        <pre class="codeblock">{
+  "mcpServers": {
+    "velix": {
+      "type": "http",
+      "url": "https://app.tryvelix.com/mcp"
+    }
+  }
+}</pre>
+      </section>
+
+      <hr class="rule">
+
+      <section class="section" id="capabilities">
+        <h2 class="section__title">What it can do</h2>
+        <p class="prose prose--gap-lg">Around a hundred tools, each a thin wrapper over behavior that already exists in the app. Only the tools your role, permissions, and enabled modules allow are advertised to the client — the rest are neither listed nor callable. Broadly, they cover:</p>
+
+        <div class="rows">
+          <div class="row">
+            <div>
+              <h3 class="h5 row__title">Session context</h3>
+              <span class="row__access">Read</span>
+            </div>
+            <p class="row__body">Describe the connection: which business is being acted on, the acting role, granted permissions, enabled modules, and usage limits. The first thing a well-behaved agent asks.</p>
+          </div>
+          <div class="row">
+            <div>
+              <h3 class="h5 row__title">Analytics</h3>
+              <span class="row__access">Read</span>
+            </div>
+            <p class="row__body">The dashboard and insight reports behind the app's charts — weekly volumes, variance and surcharge trends, delivery curves, carrier breakdowns, month over month — filterable by date, direction, market, or carrier. Plus the accessorial rollup and billing summary totals.</p>
+          </div>
+          <div class="row">
+            <div>
+              <h3 class="h5 row__title">Reconciliation</h3>
+              <span class="row__access">Read and write</span>
+            </div>
+            <p class="row__body">List and inspect reconciliation items and matches, including billing detail and invoice history, and export the filtered set with a preview first. On the write side: approve an item, mark charges billable, reclassify a charge, and author, simulate, apply, or remove reconciliation rules.</p>
+          </div>
+          <div class="row">
+            <div>
+              <h3 class="h5 row__title">Documents &amp; uploads</h3>
+              <span class="row__access">Read and write</span>
+            </div>
+            <p class="row__body">Browse uploaded quotes and carrier invoices with their processing state and counts, upload a new document, and poll the background tasks that parse and match it.</p>
+          </div>
+          <div class="row">
+            <div>
+              <h3 class="h5 row__title">Customers</h3>
+              <span class="row__access">Read</span>
+            </div>
+            <p class="row__body">Look up the customers a shipment, invoice, or dispute belongs to.</p>
+          </div>
+          <div class="row">
+            <div>
+              <h3 class="h5 row__title">Billing catalog</h3>
+              <span class="row__access">Read and write</span>
+            </div>
+            <p class="row__body">Maintain the pricing foundations: SKUs, GL accounts, customer terms, and the charges attached to them. Requires the billing module.</p>
+          </div>
+          <div class="row">
+            <div>
+              <h3 class="h5 row__title">Invoices</h3>
+              <span class="row__access">Read and write</span>
+            </div>
+            <p class="row__body">Draft an invoice for a customer and period, recompute it from current billable data, add and merge line items, preview rate-card pricing, manage attachments and what goes in the bundle, export as CSV or PDF, and move an invoice through approved, sent, paid, and voided. Sending requires explicit confirmation.</p>
+          </div>
+          <div class="row">
+            <div>
+              <h3 class="h5 row__title">Disputes</h3>
+              <span class="row__access">Read and write</span>
+            </div>
+            <p class="row__body">Open a dispute from disputable charges, add and adjust its line items, draft the carrier email, record resolutions, and export the case as CSV. Filing claims with the carrier requires explicit confirmation and the auto-filing module.</p>
+          </div>
+          <div class="row">
+            <div>
+              <h3 class="h5 row__title">Integrations</h3>
+              <span class="row__access">Read; write is admin-only</span>
+            </div>
+            <p class="row__body">See connected carrier and system integrations and their sync status. Triggering a sync or testing a connection is restricted to admins.</p>
+          </div>
+        </div>
+      </section>
+
+      <hr class="rule">
+
+      <section class="section" id="authority">
+        <h2 class="section__title">Permissions &amp; data access</h2>
+        <p class="prose">A connection's authority is the intersection of three things, evaluated per tool call. All three must allow it.</p>
+
+        <div class="card-grid card-grid--3 card-grid--gap-lg">
+          <div class="card">
+            <h3 class="h5 card__title">Permission</h3>
+            <p class="card__body">The token must carry <code class="code-sm">velix:read</code> for read tools, <code class="code-sm">velix:write</code> for writes. A read-only connection is simply a user whose role grants only read.</p>
+          </div>
+          <div class="card">
+            <h3 class="h5 card__title">Role</h3>
+            <p class="card__body">Your business role must meet each tool's minimum. Viewers read; members write; sync and connection tests are admin-only.</p>
+          </div>
+          <div class="card">
+            <h3 class="h5 card__title">Modules</h3>
+            <p class="card__body">Tools for a module your tenant has not enabled — billing, disputes, claim filing — do not exist for that connection.</p>
+          </div>
+        </div>
+
+        <h3 class="h4 subhead">What Claude can see</h3>
+        <p class="prose prose--gap-xs">Only data from the single organization approved at connect time, and only the records that organization's own users can see: shipment and reconciliation records, uploaded quotes and carrier invoices, customer and billing configuration, invoices and their attachments, disputes and their correspondence, and integration status. Requests are tenant-scoped at the source, so there is no path to another company's data.</p>
+        <p class="prose prose--flush">Data is returned to the client only in response to a tool call the model makes. Nothing is pushed, and there is no background access: the server holds no session, so between calls it holds nothing at all.</p>
+      </section>
+
+      <hr class="rule">
+
+      <section class="section" id="confirm">
+        <h2 class="section__title">Confirmation gates</h2>
+        <p class="prose">Actions that reach outside Velix cannot be undone, so the server refuses them unless the agent explicitly confirms — enforced server-side, independent of whatever approval prompt the client shows. Retries are idempotent: a repeated call does not send or file twice.</p>
+
+        <div class="table-wrap table-wrap--gap-lg">
+          <table class="table table--dense-head">
+            <thead>
+              <tr>
+                <th>Gated action</th>
+                <th>Why</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>Sending an invoice (draft → sent)</td><td class="table__label">Delivers a real invoice to a customer</td></tr>
+              <tr><td>Filing carrier claims from a dispute</td><td class="table__label">Drives the carrier's portal and files on your behalf</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p class="prose prose--gap-xs">Tools that gate this way advertise destructive intent in their metadata, so clients can render the right approval experience. The app's existing human gates are untouched: invoices and disputes still have to be moved out of draft deliberately, approving a match has no agent undo, and automatic approvals only ever come from rules your team authored.</p>
+        <p class="prose prose--flush">Any irreversible or outward-facing tool added later inherits the same obligation.</p>
+      </section>
+
+      <hr class="rule">
+
+      <section class="section" id="prompts">
+        <h2 class="section__title">Example prompts</h2>
+        <p class="prose">What the connector is good at, in the words you would actually use.</p>
+
+        <div class="card-grid">
+          <div class="card">
+            <div class="prompt-card__label">Investigate a variance</div>
+            <p class="prompt-card__quote">"Which carrier invoices last month came in more than 10% over quote? Group them by carrier and tell me what's driving the difference."</p>
+          </div>
+          <div class="card">
+            <div class="prompt-card__label">Chase a shipment</div>
+            <p class="prompt-card__quote">"Pull up tracking number 1Z999AA10123456784 and walk me through its quote and invoice entries."</p>
+          </div>
+          <div class="card">
+            <div class="prompt-card__label">Prepare a dispute</div>
+            <p class="prompt-card__quote">"Open a dispute for the duplicate residential surcharges on this invoice, add the affected line items, and draft the email to the carrier."</p>
+          </div>
+          <div class="card">
+            <div class="prompt-card__label">Close the billing period</div>
+            <p class="prompt-card__quote">"Draft March invoices for every customer with billable activity, then show me the ones where a line item was priced outside the rate card."</p>
+          </div>
+          <div class="card">
+            <div class="prompt-card__label">Test a rule before it bites</div>
+            <p class="prompt-card__quote">"Simulate a rule that auto-approves fuel surcharge differences under $5 and tell me how many of last quarter's items it would have caught."</p>
+          </div>
+          <div class="card">
+            <div class="prompt-card__label">Watch the queue</div>
+            <p class="prompt-card__quote">"Anything stuck in document processing this week? Check the tasks and integration sync status."</p>
+          </div>
+        </div>
+      </section>
+
+      <hr class="rule">
+
+      <section class="section" id="security">
+        <h2 class="section__title">Security &amp; data handling</h2>
+        <div class="rows">
+          <div class="row row--spec">
+            <span class="row__term">Transport</span>
+            <span class="row__def">HTTPS only, for both the Data API and the MCP endpoint.</span>
+          </div>
+          <div class="row row--spec">
+            <span class="row__term">Tenant isolation</span>
+            <span class="row__def">Both surfaces resolve your organization from the credential and scope every query to it, using the same authorization path as the app itself rather than a parallel copy of the rules.</span>
+          </div>
+          <div class="row row--spec">
+            <span class="row__term">Credentials</span>
+            <span class="row__def">API keys are shown once, are revocable at any time, and stop working the moment they are revoked. The MCP surface holds no secret of its own — it verifies a bearer token's signature, issuer, and audience on every request, and fails closed.</span>
+          </div>
+          <div class="row row--spec">
+            <span class="row__term">Statelessness</span>
+            <span class="row__def">The MCP server keeps no session between calls. Nothing about a connection persists server-side beyond the request that used it.</span>
+          </div>
+          <div class="row row--spec">
+            <span class="row__term">Deletion</span>
+            <span class="row__def">Records deleted through either surface are soft-deleted and immediately excluded from every subsequent read.</span>
+          </div>
+          <div class="row row--spec">
+            <span class="row__term">Revoking access</span>
+            <span class="row__def">Disconnect the connector in your Claude settings, or have an admin remove or downgrade the user in Velix. Authority follows the user's current role, so a change in the app takes effect on the next call.</span>
+          </div>
+        </div>
+        <p class="footnote">See the <a href="https://tryvelix.com/privacy">privacy policy</a> and <a href="https://tryvelix.com/terms">terms of service</a> for data processing, retention, and subprocessor detail.</p>
+      </section>
+
+      <hr class="rule">
+
+      <section class="section" id="support">
+        <h2 class="section__title">Support</h2>
+        <p class="prose prose--tight">Integration questions, a key that won't authenticate, a tool that isn't showing up — send the request or tool name and the error, and we'll trace it.</p>
+        <div class="button-row">
+          <a class="vx-btn vx-btn-default" href="mailto:support@tryvelix.com">Email support</a>
+          <a class="vx-btn vx-btn-outline" href="https://app.tryvelix.com">Open the dashboard</a>
+        </div>
+        <p class="colophon">Velix — financial operations for logistics. docs.tryvelix.com</p>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<script src="assets/js/copy-field.js" defer></script>
+</body>
+</html>
