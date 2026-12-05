@@ -73,6 +73,7 @@
           <a class="sidebar__link" href="#quickstart">Quickstart</a>
           <a class="sidebar__link" href="#health">GET /health</a>
           <a class="sidebar__link" href="#shipments">GET /shipments</a>
+          <a class="sidebar__link" href="#invoices">GET /invoices/{id}</a>
           <a class="sidebar__link" href="#response">Reading the response</a>
           <a class="sidebar__link" href="#errors">Errors &amp; rate limits</a>
           <a class="sidebar__link" href="#sync">Incremental sync</a>
@@ -167,13 +168,13 @@
         <ol class="steps">
           <li>Sign in to <a href="https://app.tryvelix.com">app.tryvelix.com</a>.</li>
           <li>Open <strong>Settings → API tokens</strong>. The page is titled <em>API keys</em> — create and manage keys for programmatic access.</li>
-          <li>Choose <strong>Create API key</strong>, name it after the system that will use it, and grant <code class="code">velix:api:shipments:read</code>.</li>
+          <li>Choose <strong>Create API key</strong>, name it after the system that will use it, and grant the permissions it needs: <code class="code">velix:api:shipments:read</code> for shipments, <code class="code">velix:api:invoices:read</code> for invoices.</li>
           <li>Copy the key immediately. It is shown once and cannot be retrieved again.</li>
         </ol>
 
         <aside class="vx-alert vx-alert-warning vx-alert-stacked">
           <h3 class="h5 vx-alert-title">Treat a key like a password</h3>
-          <div class="vx-alert-desc">Store it in your secret manager, never in source control or a browser. A key grants access to every shipment in your organization. Revoke a leaked key from the same settings page — revoked keys stop working immediately and return <code>401 UNAUTHORIZED</code>.</div>
+          <div class="vx-alert-desc">Store it in your secret manager, never in source control or a browser. A key grants access to everything its permissions cover in your organization. Revoke a leaked key from the same settings page — revoked keys stop working immediately and return <code>401 UNAUTHORIZED</code>.</div>
         </aside>
 
         <h3 class="h4 subhead--gap">Rotating</h3>
@@ -321,11 +322,91 @@ const { shipments, cursor, hasMore } = await res.json()</pre>
 
       <hr class="rule">
 
+      <section class="section" id="invoices">
+        <div class="endpoint">
+          <span class="vx-badge vx-badge-sm vx-badge-secondary">GET</span>
+          <h2 class="endpoint__path">/invoices/{invoiceId}</h2>
+          <span class="vx-badge vx-badge-sm vx-badge-info">velix:api:invoices:read</span>
+        </div>
+        <p class="prose">One of your customer invoices, in any status, in the shape your ERP books from: the customer and every line with its charge code and GL account, the totals, and links to the invoice PDF and its supporting files. An invoice that is not your organization's returns <code class="code">404 NOT_FOUND</code>.</p>
+
+        <span class="eyebrow eyebrow--caption">Response</span>
+        <pre class="codeblock">{
+  "invoice": {
+    "id": "inv_7Hk2pQx9",
+    "invoiceNumber": "INV-202608-000042",
+    "status": "APPROVED",
+    "externalInvoiceId": null,
+    "currency": "USD",
+    "shipmentReference": null,
+    "memo": null,
+    "customer": {
+      "id": "cus_3Bd8",
+      "name": "Acme Distribution Inc.",
+      "accountNumber": "AC-1024",
+      "contacts": [
+        { "name": "Dana Reyes", "email": "ap@acme.example" }
+      ],
+      "phone": null,
+      "address": null
+    },
+    "billingPeriod": { "start": "2026-08-01", "end": "2026-08-31" },
+    "invoiceDate": "2026-08-25",
+    "dueDate": "2026-09-24",
+    "subtotalAmountDecimills": 125000000,
+    "taxAmountDecimills": 7500000,
+    "passThroughTaxAmountDecimills": 0,
+    "totalAmountDecimills": 132500000,
+    "lineItems": [
+      {
+        "id": "li_a1",
+        "chargeCode": "STORAGE-PALLET",
+        "name": "Pallet storage",
+        "category": "STORAGE",
+        "description": "Pallet storage, Aug 2026",
+        "quantity": 250,
+        "unitAmountDecimills": 500000,
+        "amountDecimills": 125000000,
+        "taxAmountDecimills": 7500000,
+        "passThroughTaxAmountDecimills": 0,
+        "glAccount": { "code": "4000", "externalId": "212" },
+        "priceSource": "RATE_CARD",
+        "sourceType": "WMS"
+      }
+    ],
+    "attachments": [
+      {
+        "filename": "invoice-INV-202608-000042.pdf",
+        "mimeType": "application/pdf",
+        "sizeBytes": 84213,
+        "source": "GENERATED",
+        "url": "https://...",
+        "expiresAt": "2026-08-25T15:03:11.000Z"
+      }
+    ],
+    "approvedAt": "2026-08-25T14:03:00.000Z",
+    "updatedAt": "2026-08-25T14:03:00.123Z",
+    "revision": 7,
+    "lastSyncedAt": null
+  }
+}</pre>
+
+        <h3 class="h4 subhead--spaced">What to rely on</h3>
+        <p class="prose prose--gap-xs"><strong>Every key is always present.</strong> A field with no value is <code class="code">null</code>, never left out. <code class="code">customer.contacts</code> is an empty list when the customer has none.</p>
+        <p class="prose prose--gap-xs"><strong>Money is in decimills,</strong> integers counting 1/10,000 of the currency's major unit: <code class="code">125000000</code> is $12,500.00. The total is subtotal plus tax plus pass-through tax, the carrier tax billed as-is.</p>
+        <p class="prose prose--gap-xs"><strong><code class="code">revision</code> is the change key.</strong> It rises with every change to anything the invoice shows, except its file links, and never falls. Apply an invoice only when its <code class="code">revision</code> is higher than the one you last applied. Do not deduplicate by <code class="code">id</code> or compare <code class="code">updatedAt</code>.</p>
+        <p class="prose prose--gap-xs"><strong>File links expire after about an hour.</strong> Every read signs new ones, so read the invoice again whenever you need a file. The PDF comes first in <code class="code">attachments</code>, then the stored files in the invoice's bundle. Report CSVs the bundle builds on demand are not linked.</p>
+        <p class="prose prose--gap-xs"><strong>The PDF follows the status change.</strong> It is stored shortly after the invoice changes status, and until then the invoice arrives without it. Its arrival raises <code class="code">revision</code>.</p>
+        <p class="prose"><strong>Customer and charge details are frozen at approval.</strong> A later customer edit, charge rename or GL change does not alter an approved invoice. To change one, void it and issue a new one.</p>
+      </section>
+
+      <hr class="rule">
+
       <section class="section" id="response">
         <h2 class="section__title">Reading the response</h2>
 
-        <h3 class="h4 subhead--spaced">Money is always cents</h3>
-        <p class="prose prose--gap-xs">Every monetary field — <code class="code">quoteTotal</code>, <code class="code">invoiceTotal</code>, <code class="code">variance</code>, and the per-entry amounts — is an integer number of cents. <code class="code">5100</code> means $51.00. <code class="code">variance</code> is <code class="code">invoiceTotal - quoteTotal</code>: positive means the carrier charged more than was quoted.</p>
+        <h3 class="h4 subhead--spaced">Shipment money is in cents</h3>
+        <p class="prose prose--gap-xs">Every shipment monetary field — <code class="code">quoteTotal</code>, <code class="code">invoiceTotal</code>, <code class="code">variance</code>, and the per-entry amounts — is an integer number of cents. <code class="code">5100</code> means $51.00. <code class="code">variance</code> is <code class="code">invoiceTotal - quoteTotal</code>: positive means the carrier charged more than was quoted.</p>
         <p class="prose">When one match covers several shipments — a bundled carrier invoice, say — the match totals are split across those shipments in proportion to their line-item amounts. Each row carries its own slice, so summing across the shipments returns the match total exactly, and never the unsplit total.</p>
 
         <h3 class="h4 subhead--spaced">Status fields</h3>
