@@ -74,6 +74,7 @@
           <a class="sidebar__link" href="#health">GET /health</a>
           <a class="sidebar__link" href="#shipments">GET /shipments</a>
           <a class="sidebar__link" href="#invoices">GET /invoices/{id}</a>
+          <a class="sidebar__link" href="#webhooks">Invoice webhooks</a>
           <a class="sidebar__link" href="#response">Reading the response</a>
           <a class="sidebar__link" href="#errors">Errors &amp; rate limits</a>
           <a class="sidebar__link" href="#sync">Incremental sync</a>
@@ -398,6 +399,57 @@ const { shipments, cursor, hasMore } = await res.json()</pre>
         <p class="prose prose--gap-xs"><strong>File links expire after about an hour.</strong> Every read signs new ones, so read the invoice again whenever you need a file. The PDF comes first in <code class="code">attachments</code>, then the stored files in the invoice's bundle. Report CSVs the bundle builds on demand are not linked.</p>
         <p class="prose prose--gap-xs"><strong>The PDF follows the status change.</strong> It is stored shortly after the invoice changes status, and until then the invoice arrives without it. Its arrival raises <code class="code">revision</code>.</p>
         <p class="prose"><strong>Customer and charge details are frozen at approval.</strong> A later customer edit, charge rename or GL change does not alter an approved invoice. To change one, void it and issue a new one.</p>
+      </section>
+
+      <hr class="rule">
+
+      <section class="section" id="webhooks">
+        <h2 class="section__title">Invoice webhooks</h2>
+        <p class="prose">Velix can push your customer invoices to your system as they change, so you do not have to poll. An Owner or Admin of your Velix organization adds a <strong>receiver</strong>: an HTTPS URL on your side and the events it should get. Velix shows the receiver's signing secret once, when it is created.</p>
+
+        <h3 class="h4 subhead--spaced">Events</h3>
+        <p class="prose prose--gap-xs"><code class="code">invoice.approved</code>, <code class="code">invoice.sent</code>, <code class="code">invoice.paid</code> and <code class="code">invoice.voided</code> are sent as soon as the status change is saved, without waiting for the PDF. <code class="code">invoice.pdf_ready</code> follows once the PDF for that status is stored, with the PDF among the attachments and a higher <code class="code">revision</code>.</p>
+
+        <span class="eyebrow eyebrow--caption">Push body</span>
+        <pre class="codeblock">{
+  "event": "invoice.approved",
+  "eventId": "V1StGXR8_Z5jdHi6B-myT",
+  "deliveryId": "4f90d13a42",
+  "sentAt": "2026-08-25T14:03:05.000Z",
+  "invoice": { "id": "inv_7Hk2pQx9", "revision": 7, ... }
+}</pre>
+        <p class="prose">The <code class="code">invoice</code> is the same object <a href="#invoices">GET /invoices/{invoiceId}</a> returns, built when the push is sent, so its file links are fresh.</p>
+
+        <h3 class="h4 subhead--spaced">Verifying the signature</h3>
+        <p class="prose prose--gap-xs">Every push carries <code class="code">X-Velix-Timestamp</code> (Unix seconds at signing) and <code class="code">X-Velix-Signature</code>: one or more comma-separated <code class="code">v1=&lt;hex&gt;</code> tokens, one per active secret.</p>
+        <p class="prose prose--gap-xs">Read the raw body bytes before parsing any JSON. Reject the push if the timestamp is more than 300 seconds from your clock. Base64url-decode your secret to raw bytes and use them as the key. Compute HMAC-SHA256 over the timestamp, one <code class="code">.</code> byte, then the raw body, hex-encode it, and compare it in constant time with each <code class="code">v1=</code> token. Accept the push if any token matches.</p>
+        <pre class="codeblock">import { createHmac, timingSafeEqual } from 'node:crypto'
+
+// rawBody: the request body as a Buffer, read before any JSON parsing.
+function verifyVelixPush(rawBody, headers, secret) {
+  const timestamp = headers['x-velix-timestamp']
+  const signature = headers['x-velix-signature']
+  if (typeof timestamp !== 'string' || !/^\d+$/.test(timestamp)) return false
+  if (typeof signature !== 'string') return false
+  if (Math.abs(Date.now() / 1000 - Number(timestamp)) &gt; 300) return false
+  const expected = createHmac('sha256', Buffer.from(secret, 'base64url'))
+    .update(Buffer.concat([Buffer.from(`${timestamp}.`), rawBody]))
+    .digest()
+  return signature.split(',').some((token) =&gt; {
+    const match = /^v1=([0-9a-f]{64})$/.exec(token.trim())
+    return match !== null &amp;&amp; timingSafeEqual(Buffer.from(match[1], 'hex'), expected)
+  })
+}</pre>
+        <p class="prose"><strong>Rotating the secret.</strong> A receiver can hold two secrets at once. Add the new one in Velix (pushes are then signed with both), deploy it on your side, then retire the old one.</p>
+
+        <h3 class="h4 subhead--spaced">Answering a push</h3>
+        <p class="prose prose--gap-xs">Return a <code class="code">2xx</code> only after you have verified and accepted the push. A <code class="code">3xx</code> or a <code class="code">4xx</code>, including a <code class="code">401</code> or <code class="code">403</code> for a bad signature, is final: that event is not sent to you again. Redirects are not followed.</p>
+        <p class="prose">A timeout (10 seconds), a connection failure or a <code class="code">5xx</code> is retried with growing delays, for several hours, then given up.</p>
+
+        <h3 class="h4 subhead--spaced">What to rely on</h3>
+        <p class="prose prose--gap-xs"><strong>Pushes may repeat.</strong> Deduplicate on <code class="code">eventId</code>, the same on every attempt. <code class="code">deliveryId</code> changes per attempt and is only for your logs.</p>
+        <p class="prose prose--gap-xs"><strong>Pushes may arrive out of order.</strong> Apply an invoice only when its <code class="code">revision</code> is higher than the one you hold.</p>
+        <p class="prose"><strong>Pushes may be lost.</strong> An event given up after its retries, or answered with a <code class="code">3xx</code> or <code class="code">4xx</code>, is not replayed. Read the invoices you already know with <a href="#invoices">GET /invoices/{invoiceId}</a> to recover.</p>
       </section>
 
       <hr class="rule">
