@@ -73,6 +73,7 @@
           <a class="sidebar__link" href="#quickstart">Quickstart</a>
           <a class="sidebar__link" href="#health">GET /health</a>
           <a class="sidebar__link" href="#shipments">GET /shipments</a>
+          <a class="sidebar__link" href="#invoice-list">GET /invoices</a>
           <a class="sidebar__link" href="#invoices">GET /invoices/{id}</a>
           <a class="sidebar__link" href="#webhooks">Invoice webhooks</a>
           <a class="sidebar__link" href="#response">Reading the response</a>
@@ -323,6 +324,46 @@ const { shipments, cursor, hasMore } = await res.json()</pre>
 
       <hr class="rule">
 
+      <section class="section" id="invoice-list">
+        <div class="endpoint">
+          <span class="vx-badge vx-badge-sm vx-badge-secondary">GET</span>
+          <h2 class="endpoint__path">/invoices</h2>
+          <span class="vx-badge vx-badge-sm vx-badge-info">velix:api:invoices:read</span>
+        </div>
+        <p class="prose">Your customer invoices, in any status, ordered by when each last changed, oldest first. Use it to find invoices you have not seen and to sync what changed since your last run, including changes whose webhooks you missed. Each item is a summary; fetch the full invoice with <a href="#invoices">GET /invoices/{invoiceId}</a> when its <code class="code">revision</code> is higher than the one you hold.</p>
+
+        <h3 class="h4 subhead--spaced">Query parameters</h3>
+        <p class="prose prose--gap-xs"><code class="code">status</code>: one or more of <code class="code">DRAFT</code>, <code class="code">APPROVED</code>, <code class="code">SENT</code>, <code class="code">PAID</code>, <code class="code">VOIDED</code>, comma-separated. Omit for all.</p>
+        <p class="prose prose--gap-xs"><code class="code">changedSince</code>: only invoices that changed at or after this ISO 8601 datetime (inclusive).</p>
+        <p class="prose prose--gap-xs"><code class="code">limit</code>: invoices per page, 1 to 500 (default 100).</p>
+        <p class="prose"><code class="code">cursor</code>: the <code class="code">cursor</code> from the previous page.</p>
+
+        <span class="eyebrow eyebrow--caption">Response</span>
+        <pre class="codeblock">{
+  "invoices": [
+    {
+      "id": "inv_7Hk2pQx9",
+      "invoiceNumber": "INV-202608-000042",
+      "status": "APPROVED",
+      "currency": "USD",
+      "customerId": "cus_3Bd8",
+      "invoiceDate": "2026-08-25",
+      "totalAmountDecimills": 132500000,
+      "revision": 7,
+      "changedAt": "2026-08-25T14:05:12.418Z"
+    }
+  ],
+  "cursor": "eyJjaGFuZ2VkQXQiOi...",
+  "hasMore": true
+}</pre>
+
+        <h3 class="h4 subhead--spaced">Syncing incrementally</h3>
+        <p class="prose prose--gap-xs">An invoice's <code class="code">changedAt</code> is the time of its latest <code class="code">revision</code>, so anything that raises <code class="code">revision</code> moves it to the end of the list, a stored PDF included.</p>
+        <p class="prose">Remember the last <code class="code">changedAt</code> you read, and next time pass a <code class="code">changedSince</code> a few minutes earlier than it. A change is timed when it starts, so one in flight while you list can carry a slightly earlier time. The overlap repeats some invoices, which is harmless when you apply an invoice only when its <code class="code">revision</code> is higher than the one you hold.</p>
+      </section>
+
+      <hr class="rule">
+
       <section class="section" id="invoices">
         <div class="endpoint">
           <span class="vx-badge vx-badge-sm vx-badge-secondary">GET</span>
@@ -449,7 +490,7 @@ function verifyVelixPush(rawBody, headers, secret) {
         <h3 class="h4 subhead--spaced">What to rely on</h3>
         <p class="prose prose--gap-xs"><strong>Pushes may repeat.</strong> Deduplicate on <code class="code">eventId</code>, the same on every attempt. <code class="code">deliveryId</code> changes per attempt and is only for your logs.</p>
         <p class="prose prose--gap-xs"><strong>Pushes may arrive out of order.</strong> Apply an invoice only when its <code class="code">revision</code> is higher than the one you hold.</p>
-        <p class="prose"><strong>Pushes may be lost.</strong> An event given up after its retries, or answered with a <code class="code">3xx</code> or <code class="code">4xx</code>, is not replayed. Read the invoices you already know with <a href="#invoices">GET /invoices/{invoiceId}</a> to recover.</p>
+        <p class="prose"><strong>Pushes may be lost.</strong> An event given up after its retries, or answered with a <code class="code">3xx</code> or <code class="code">4xx</code>, is not replayed. To recover, list what changed since your last sync with <a href="#invoice-list">GET /invoices</a> and fetch the invoices whose <code class="code">revision</code> is higher than the one you hold.</p>
       </section>
 
       <hr class="rule">
